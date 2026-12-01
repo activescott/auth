@@ -553,6 +553,35 @@ describe("PasskeyProvider", () => {
         .find((value) => value.startsWith(`${COOKIE_NAME}=;`))
       expect(clearing).toContain("Max-Age=0")
     })
+
+    it("should store only the transports the metadata schema accepts", async () => {
+      const webauthn = createFakeWebAuthn()
+      vi.mocked(webauthn.verifyRegistrationResponse).mockResolvedValue({
+        ...VERIFIED_REGISTRATION,
+        registrationInfo: {
+          ...VERIFIED_REGISTRATION.registrationInfo,
+          credential: {
+            ...VERIFIED_REGISTRATION.registrationInfo.credential,
+            transports: ["internal", "future-transport"],
+          },
+        },
+      })
+      const { provider } = createProvider({}, webauthn)
+      const context = createContext()
+      const cookie = await registrationCookie(provider, context)
+
+      const response = await provider.handleAction(
+        "register-verify",
+        postRequest("register-verify", registrationBody(), cookie),
+        context,
+      )
+
+      expect(response.status).toBe(200)
+      const identity = await findPasskeyIdentity(context)
+      expect(identity?.providerState).toMatchObject({
+        transports: ["internal"],
+      })
+    })
   })
 
   describe("authenticate-options", () => {
