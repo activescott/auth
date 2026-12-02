@@ -19,12 +19,14 @@ export async function runRegistrationCeremony(
   const publicKey: PublicKeyCredentialCreationOptions = {
     ...optionsJSON,
     challenge: toBuffer(optionsJSON.challenge),
+    extensions: toDomExtensions(optionsJSON.extensions),
     user: {
       ...optionsJSON.user,
       id: toBuffer(optionsJSON.user.id),
     },
     excludeCredentials: optionsJSON.excludeCredentials?.map((credential) => ({
       ...credential,
+      type: "public-key" as const,
       id: toBuffer(credential.id),
       transports: toDomTransports(credential.transports),
     })),
@@ -73,8 +75,10 @@ export async function runAuthenticationCeremony(
   const publicKey: PublicKeyCredentialRequestOptions = {
     ...optionsJSON,
     challenge: toBuffer(optionsJSON.challenge),
+    extensions: toDomExtensions(optionsJSON.extensions),
     allowCredentials: optionsJSON.allowCredentials?.map((credential) => ({
       ...credential,
+      type: "public-key" as const,
       id: toBuffer(credential.id),
       transports: toDomTransports(credential.transports),
     })),
@@ -154,6 +158,20 @@ function toDomTransports(
 ): AuthenticatorTransport[] | undefined {
   const filtered = transports?.filter(isDomTransport)
   return filtered && filtered.length > 0 ? filtered : undefined
+}
+
+/**
+ * Pass on the extensions this provider can request, which are all plain
+ * flags. The server library's own extension types (PRF inputs) are not
+ * assignable to lib.dom's, and the provider never asks for PRF, so it is
+ * left out rather than cast.
+ */
+function toDomExtensions(
+  extensions: PublicKeyCredentialCreationOptionsJSON["extensions"],
+): AuthenticationExtensionsClientInputs | undefined {
+  if (!extensions) return undefined
+  const { appid, credProps, hmacCreateSecret, minPinLength } = extensions
+  return { appid, credProps, hmacCreateSecret, minPinLength }
 }
 
 function isDomTransport(

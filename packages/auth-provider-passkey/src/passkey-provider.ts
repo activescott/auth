@@ -29,7 +29,10 @@ import type { ChallengeTokenPayload } from "./challenge-token.js"
 import { signChallengeToken, verifyChallengeToken } from "./challenge-token.js"
 import { base64urlToUint8Array, uint8ArrayToBase64url } from "./base64url.js"
 import type { PasskeyCredentialMetadata } from "./credential-metadata.js"
-import { parsePasskeyCredentialMetadata } from "./credential-metadata.js"
+import {
+  parsePasskeyCredentialMetadata,
+  toStoredTransports,
+} from "./credential-metadata.js"
 import { checkExpectedOrigin } from "./expected-origin.js"
 import { findPasskeyCredentials } from "./list-passkeys.js"
 import type { PasskeyProviderConfig, WebAuthnServer } from "./types.js"
@@ -319,7 +322,7 @@ export class PasskeyProvider implements AuthProvider {
     const credentialState: PasskeyCredentialMetadata = {
       publicKey: uint8ArrayToBase64url(credential.publicKey),
       counter: credential.counter,
-      transports: credential.transports,
+      transports: toStoredTransports(credential.transports),
       deviceType: credentialDeviceType,
       backedUp: credentialBackedUp,
       nickname: typeof body.nickname === "string" ? body.nickname : undefined,

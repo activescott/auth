@@ -40,7 +40,7 @@
     "directory": "packages/auth-provider-passkey"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^13.2.2",
+    "@simplewebauthn/server": "^14.1.0",
     "jose": "^6.2.6",
     "zod": "^4.6.7"
   },
@@ -51,6 +51,6 @@
     "@activescott/auth": "*",
     "@types/node": "^26.0.0",
     "typescript": "^7.0.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.0.0"
   }
 }

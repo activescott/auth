@@ -1,5 +1,15 @@
 import { z } from "zod"
 
+const transportSchema = z.enum([
+  "ble",
+  "cable",
+  "hybrid",
+  "internal",
+  "nfc",
+  "smart-card",
+  "usb",
+])
+
 /**
  * Schema for the provider-owned Identity.providerState of a passkey identity.
  * The identity row's identifier is the WebAuthn credential ID; this
@@ -12,19 +22,7 @@ export const passkeyCredentialMetadataSchema = z.object({
   /** Signature counter reported by the authenticator (0 for most synced passkeys) */
   counter: z.number().int().nonnegative(),
   /** Transport hints from registration (e.g., "internal", "hybrid", "usb") */
-  transports: z
-    .array(
-      z.enum([
-        "ble",
-        "cable",
-        "hybrid",
-        "internal",
-        "nfc",
-        "smart-card",
-        "usb",
-      ]),
-    )
-    .optional(),
+  transports: z.array(transportSchema).optional(),
   /** "singleDevice" (hardware-bound) or "multiDevice" (synced passkey) */
   deviceType: z.enum(["singleDevice", "multiDevice"]),
   /** Whether the credential is backed up (synced to a cloud keychain) */
@@ -49,4 +47,18 @@ export function parsePasskeyCredentialMetadata(
 ): PasskeyCredentialMetadata | null {
   const result = passkeyCredentialMetadataSchema.safeParse(metadata)
   return result.success ? result.data : null
+}
+
+/**
+ * Keep the transports the metadata schema knows. The server library types
+ * them as plain strings, and an unknown value stored as-is would make the
+ * whole credential fail validation on the next sign-in.
+ */
+export function toStoredTransports(
+  transports: readonly string[] | undefined,
+): PasskeyCredentialMetadata["transports"] {
+  return transports?.filter(
+    (transport): transport is z.infer<typeof transportSchema> =>
+      transportSchema.safeParse(transport).success,
+  )
 }
