@@ -40,7 +40,7 @@
     "directory": "packages/auth-provider-email"
   },
   "dependencies": {
-    "nodemailer": "^10.3.1"
+    "nodemailer": "^11.0.0"
   },
   "peerDependencies": {
     "@activescott/auth": "^5.0.1 || ^6.0.0"
